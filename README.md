@@ -67,8 +67,8 @@ Keep `EMAIL_MODE=dry-run` locally: invitation "sends" just generate links that a
 
 ### 1. Supabase (database)
 1. Create a free project at [supabase.com](https://supabase.com) (choose a region near your team, e.g. Mumbai `ap-south-1`). Save the database password.
-2. **Project → Connect → Transaction pooler**: copy the connection string (port **6543**) and put your password in it. This is `DATABASE_URL`.
-3. Create the schema, either:
+2. **Project → Connect → Transaction pooler**: copy the connection string (port **6543**) and put your password in it. This is `DATABASE_URL`. ⚠️ Don't use the "Direct connection" string (`db.<ref>.supabase.co:5432`): it is IPv6-only and Vercel can't reach it.
+3. Create the schema. **On Vercel this happens automatically**: the `vercel-build` script runs `scripts/migrate.ts` (idempotent) before every build. To do it by hand, either:
    * from your computer: put `DATABASE_URL` in `.env.local` and run `npm run db:migrate`, **or**
    * in **SQL Editor**: paste the contents of `supabase/migrations/0001_init.sql` and run it.
 4. (Optional) `npm run db:seed` to add the sample event.
