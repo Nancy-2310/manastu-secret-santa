@@ -1,0 +1,135 @@
+import "server-only";
+import { query } from "./db";
+import { emailSettings, siteUrl, type EmailMode } from "./config";
+import { renderInviteEmail } from "./email-template";
+import { DomainError, getEvent, issueToken, listParticipants } from "./service";
+import { hashToken } from "./tokens";
+
+export const LIVE_CONFIRMATION = "SEND LIVE INVITATIONS";
+
+type SendArgs = { to: string; subject: string; html: string; text: string; idempotencyKey: string };
+
+/** Send one email through Resend's REST API. */
+export async function sendViaResend(args: SendArgs): Promise<{ id: string }> {
+  const s = emailSettings();
+  if (!s.apiKey) throw new Error("RESEND_API_KEY is not configured");
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${s.apiKey}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": args.idempotencyKey,
+    },
+    body: JSON.stringify({
+      from: s.from,
+      to: [args.to],
+      subject: args.subject,
+      html: args.html,
+      text: args.text,
+      ...(s.replyTo ? { reply_to: s.replyTo } : {}),
+    }),
+  });
+  const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string; name?: string };
+  if (!res.ok || !body.id) throw new Error(body.message || body.name || `Resend returned HTTP ${res.status}`);
+  return { id: body.id };
+}
+
+export function missionLink(token: string) {
+  return `${siteUrl()}/mission/${token}`;
+}
+
+export type InviteResult = {
+  participantId: string;
+  name: string;
+  deliveredTo: string | null;
+  status: "dry_run" | "test_sent" | "sent" | "failed";
+  error?: string;
+  /** Only returned in dry-run mode so the organiser can test links without email. */
+  link?: string;
+};
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Issue fresh links and send invitations.
+ *  - dry-run: nothing leaves the server; links are returned to the organiser.
+ *  - test:    every email is redirected to EMAIL_TEST_RECIPIENT.
+ *  - live:    real participants; requires the explicit confirmation phrase.
+ */
+export async function sendInvitations(
+  eventId: string,
+  opts: { participantIds?: string[]; confirm?: string; onlyUnsent?: boolean },
+  sender: (a: SendArgs) => Promise<{ id: string }> = sendViaResend,
+): Promise<{ mode: EmailMode; results: InviteResult[] }> {
+  const s = emailSettings();
+  const event = await getEvent(eventId);
+  if (event.status !== "locked") throw new DomainError("Finalise (lock) the draw before sending invitations.", 400);
+  if (s.mode === "live" && opts.confirm !== LIVE_CONFIRMATION) {
+    throw new DomainError(`Live sending requires the confirmation phrase "${LIVE_CONFIRMATION}".`, 400);
+  }
+  if (s.mode === "test" && !s.testRecipient) throw new DomainError("EMAIL_TEST_RECIPIENT is required in test mode.", 400);
+  if (s.mode !== "dry-run" && !s.apiKey) throw new DomainError("RESEND_API_KEY is not configured.", 400);
+
+  let targets = await listParticipants(eventId);
+  if (opts.participantIds?.length) {
+    const wanted = new Set(opts.participantIds);
+    targets = targets.filter((p) => wanted.has(p.id));
+  }
+  if (opts.onlyUnsent) targets = targets.filter((p) => p.invite_status !== "sent");
+  if (!targets.length) throw new DomainError("No participants to invite.", 400);
+  if (targets.length > 90 && s.mode !== "dry-run") {
+    throw new DomainError("Resend's free tier allows 100 emails/day. Send in batches of 90 or fewer.", 400);
+  }
+
+  const logoUrl = `${siteUrl()}/brand/email-header.png`;
+  const results: InviteResult[] = [];
+  for (const p of targets) {
+    const token = await issueToken(eventId, p.id);
+    const link = missionLink(token);
+    const email = renderInviteEmail({
+      participantName: p.name,
+      link,
+      eventName: event.name,
+      eventDate: event.event_date,
+      giftBudget: event.gift_budget,
+      logoUrl,
+    });
+    if (s.mode === "dry-run") {
+      await query(
+        `update participants set invite_status = 'dry_run', invite_sent_at = now(), invite_error = null,
+                invite_attempts = invite_attempts + 1 where id = $1`,
+        [p.id],
+      );
+      console.info(`[email dry-run] ${p.email}: ${email.subject}`);
+      results.push({ participantId: p.id, name: p.name, deliveredTo: null, status: "dry_run", link });
+      continue;
+    }
+    const to = s.mode === "test" ? s.testRecipient! : p.email;
+    const subject = s.mode === "test" ? `[TEST → ${p.name}] ${email.subject}` : email.subject;
+    try {
+      const { id } = await sender({
+        to,
+        subject,
+        html: email.html,
+        text: email.text,
+        idempotencyKey: `invite-${p.id}-${hashToken(token).slice(0, 16)}`,
+      });
+      const status = s.mode === "test" ? "test_sent" : "sent";
+      await query(
+        `update participants set invite_status = $2, invite_sent_at = now(), invite_error = null,
+                invite_message_id = $3, invite_attempts = invite_attempts + 1 where id = $1`,
+        [p.id, status, id],
+      );
+      results.push({ participantId: p.id, name: p.name, deliveredTo: to, status });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message.slice(0, 500) : "Unknown error";
+      await query(
+        `update participants set invite_status = 'failed', invite_error = $2, invite_attempts = invite_attempts + 1 where id = $1`,
+        [p.id, msg],
+      );
+      results.push({ participantId: p.id, name: p.name, deliveredTo: to, status: "failed", error: msg });
+    }
+    await sleep(150); // stay well under Resend's rate limit
+  }
+  return { mode: s.mode, results };
+}

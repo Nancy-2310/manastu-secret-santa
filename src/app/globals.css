@@ -1,26 +1,207 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-orbit: #03083c;
+  --color-void: #02041a;
+  --color-deep: #080e2b;
+  --color-deep-2: #183256;
+  --color-plasma: #38b6ff;
+  --color-xmas: #d7263d;
+  --color-xmas-dark: #a8122a;
+  --color-gold: #f2c14e;
+  --color-silver: #c9d1e0;
+  --color-snow: #f5f7fb;
+  --font-display: Aptos, "Aptos Display", "Segoe UI Variable Display", "Segoe UI", system-ui, Arial, sans-serif;
+  --font-sans: Arial, Helvetica, "Segoe UI", system-ui, sans-serif;
+  --animate-twinkle: twinkle 3s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  --animate-shimmer: shimmer 3.5s linear infinite;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-14px) rotate(2deg); }
+  }
+  @keyframes aurora {
+    0% { transform: translate3d(-8%, -4%, 0) scale(1) rotate(0deg); }
+    100% { transform: translate3d(8%, 6%, 0) scale(1.15) rotate(8deg); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
   }
 }
 
+:root {
+  color-scheme: dark;
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-void);
+  color: var(--color-snow);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.glass {
+  background: linear-gradient(160deg, rgba(24, 50, 86, 0.42), rgba(8, 14, 43, 0.55));
+  border: 1px solid rgba(201, 209, 224, 0.14);
+  box-shadow: 0 10px 40px rgba(2, 4, 26, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.text-gold-gradient {
+  background: linear-gradient(100deg, #f7dc8c 0%, #f2c14e 35%, #fff4cf 50%, #f2c14e 65%, #c9962a 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shimmer);
+}
+
+.glow-plasma {
+  text-shadow: 0 0 18px rgba(56, 182, 255, 0.55);
+}
+
+.btn-primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 999px;
+  padding: 0.95rem 2rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  color: white;
+  background: linear-gradient(135deg, #e23a4f, #a8122a);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 8px 30px rgba(215, 38, 61, 0.45), 0 0 40px rgba(56, 182, 255, 0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) inset, 0 14px 40px rgba(215, 38, 61, 0.55), 0 0 60px rgba(56, 182, 255, 0.3);
+}
+.btn-primary:disabled {
+  filter: grayscale(0.6) brightness(0.7);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.7rem 1.3rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+  color: var(--color-snow);
+  border: 1px solid rgba(201, 209, 224, 0.25);
+  background: rgba(8, 14, 43, 0.4);
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.btn-ghost:hover {
+  border-color: rgba(56, 182, 255, 0.7);
+  background: rgba(56, 182, 255, 0.08);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-plasma);
+  outline-offset: 3px;
+}
+
+.festive-lights {
+  height: 18px;
+  background-image: radial-gradient(circle at 12px 9px, #d7263d 0 4px, transparent 5px),
+    radial-gradient(circle at 36px 9px, #f2c14e 0 4px, transparent 5px),
+    radial-gradient(circle at 60px 9px, #38b6ff 0 4px, transparent 5px),
+    radial-gradient(circle at 84px 9px, #f5f7fb 0 4px, transparent 5px);
+  background-size: 96px 18px;
+  filter: drop-shadow(0 0 6px rgba(242, 193, 78, 0.6));
+  animation: var(--animate-twinkle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(201, 209, 224, 0.2);
+  background: rgba(2, 4, 26, 0.55);
+  padding: 0.65rem 0.9rem;
+  color: var(--color-snow);
+  font-size: 0.9rem;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--color-plasma);
+  box-shadow: 0 0 0 3px rgba(56, 182, 255, 0.2);
+}
+.input::placeholder {
+  color: rgba(201, 209, 224, 0.4);
+}
+.label {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(201, 209, 224, 0.75);
+  margin-bottom: 0.35rem;
+}
+.table-admin th {
+  text-align: left;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(201, 209, 224, 0.65);
+  font-weight: 600;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid rgba(201, 209, 224, 0.12);
+  white-space: nowrap;
+}
+.table-admin td {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid rgba(201, 209, 224, 0.07);
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
+.table-admin tbody tr:hover {
+  background: rgba(56, 182, 255, 0.04);
 }
