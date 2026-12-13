@@ -70,3 +70,21 @@ describe("env()", () => {
     delete process.env.SMTP_HOST;
   });
 });
+
+describe("emailSettings fallbacks", () => {
+  it("uses SMTP with Gmail defaults and sends test mail to the Gmail account", async () => {
+    const { emailSettings } = await import("@/lib/config");
+    const keys = ["EMAIL_MODE", "EMAIL_PROVIDER", "SMTP_HOST", "SMTP_USER", "SMTP_PASS", "EMAIL_FROM", "EMAIL_TEST_RECIPIENT", "RESEND_API_KEY"];
+    const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+    for (const k of keys) delete process.env[k];
+    process.env.EMAIL_MODE = "test";
+    process.env.SMTP_USER = "santa.test@gmail.com";
+    process.env.SMTP_PASS = "abcd efgh ijkl mnop";
+    const s = emailSettings();
+    expect(s.provider).toBe("smtp");
+    expect(s.missing).toEqual([]);
+    expect(s.testRecipient).toBe("santa.test@gmail.com");
+    expect(s.from).toContain("<santa.test@gmail.com>");
+    for (const k of keys) if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k];
+  });
+});

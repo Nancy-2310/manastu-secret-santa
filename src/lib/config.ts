@@ -36,14 +36,18 @@ export type EmailProvider = "resend" | "smtp";
 /** Which service sends email: SMTP (Gmail, Brevo, Outlook…) or Resend. */
 export function emailProvider(): EmailProvider {
   const p = (env("EMAIL_PROVIDER") ?? "").toLowerCase();
-  if (p === "smtp" || p === "resend") return p;
-  return env("SMTP_HOST") ? "smtp" : "resend";
+  if (p === "smtp") return "smtp";
+  // Any SMTP setting means SMTP, unless a Resend key was explicitly chosen.
+  const anySmtp = Boolean(env("SMTP_HOST") || env("SMTP_USER") || env("SMTP_PASS"));
+  if (p === "resend") return env("RESEND_API_KEY") || !anySmtp ? "resend" : "smtp";
+  return anySmtp || !env("RESEND_API_KEY") ? "smtp" : "resend";
 }
 
 export function smtpSettings() {
   const port = Number(env("SMTP_PORT") ?? 587);
   return {
-    host: env("SMTP_HOST") ?? null,
+    // Gmail addresses need no SMTP_HOST: default to Gmail's server.
+    host: env("SMTP_HOST") ?? (/@(gmail|googlemail)\.com$/i.test(env("SMTP_USER") ?? "") ? "smtp.gmail.com" : null),
     port,
     secure: (env("SMTP_SECURE") ?? (port === 465 ? "true" : "false")).toLowerCase() === "true",
     user: env("SMTP_USER") ?? null,
@@ -56,6 +60,12 @@ export function emailSettings() {
   const provider = emailProvider();
   const smtp = smtpSettings();
   const mode = emailMode();
+  const from =
+    env("EMAIL_FROM") ||
+    (provider === "smtp" && smtp.user?.includes("@") ? `Manastu Space Mission Control <${smtp.user}>` : "Manastu Space Mission Control <onboarding@resend.dev>");
+  const fromAddress = from.match(/<([^>]+)>/)?.[1] ?? (from.includes("@") ? from : null);
+  // Test mode sends to EMAIL_TEST_RECIPIENT, else to the sending account itself.
+  const testRecipient = env("EMAIL_TEST_RECIPIENT") ?? (provider === "smtp" ? smtp.user : null) ?? (fromAddress && !fromAddress.endsWith("@resend.dev") ? fromAddress : null);
   const missing: string[] = [];
   if (mode !== "dry-run") {
     if (provider === "smtp") {
@@ -63,7 +73,7 @@ export function emailSettings() {
       if (!smtp.user) missing.push("SMTP_USER");
       if (!smtp.pass) missing.push("SMTP_PASS");
     } else if (!env("RESEND_API_KEY")) missing.push("RESEND_API_KEY");
-    if (mode === "test" && !env("EMAIL_TEST_RECIPIENT")) missing.push("EMAIL_TEST_RECIPIENT");
+    if (mode === "test" && !testRecipient) missing.push("EMAIL_TEST_RECIPIENT");
   }
   return {
     mode,
@@ -73,8 +83,8 @@ export function emailSettings() {
     /** True when the chosen provider has the credentials it needs. */
     configured: provider === "smtp" ? Boolean(smtp.host && smtp.user && smtp.pass) : Boolean(env("RESEND_API_KEY")),
     apiKey: env("RESEND_API_KEY") ?? null,
-    from: env("EMAIL_FROM") || "Manastu Space Mission Control <onboarding@resend.dev>",
+    from,
     replyTo: env("EMAIL_REPLY_TO") ?? null,
-    testRecipient: env("EMAIL_TEST_RECIPIENT") ?? null,
+    testRecipient,
   };
 }
