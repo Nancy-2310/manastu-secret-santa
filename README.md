@@ -117,7 +117,7 @@ Go to **`/admin`** and log in with `ADMIN_PASSWORD`. Sessions last 8 hours; 5 wr
 5. **Invitations tab**: *Preview email*, then **Send invitations**.
    * `dry-run`: no email; personal links are listed on screen.
    * `test`: every invitation goes to `EMAIL_TEST_RECIPIENT`, subject prefixed with `[TEST → Name]`.
-   * `live`: real inboxes; you must type `SEND LIVE INVITATIONS` to confirm.
+   * `live`: real inboxes; you must type `SEND` to confirm.
    * *Resend* or *Copy new link* issue a **new** link and invalidate the old one (the assignment stays the same).
    * Delivery status (Not sent / Dry run / Test sent / Sent / Failed + error), sent time, first-opened time and view count are tracked per person. Failed sends can be retried; "Send invitations" only targets people not yet sent.
 6. **Track reveals** live: the dashboard refreshes every 15 seconds.

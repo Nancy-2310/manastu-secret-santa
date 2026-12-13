@@ -705,7 +705,7 @@ function SettingsTab({ event, reload }: { event: EventRow; reload: () => Promise
         <p className="mt-2 text-sm text-silver">Deleting an event permanently removes its participants, links and assignment record. Export first!</p>
         <button className="btn-ghost mt-4 !border-xmas/50" onClick={() => setDel(true)}>Delete event</button>
       </div>
-      <ConfirmDialog open={del} title="Delete this event?" confirmLabel="Delete forever" danger requireText={event.name} onConfirm={remove} onClose={() => setDel(false)}>
+      <ConfirmDialog open={del} title="Delete this event?" confirmLabel="Delete forever" danger requireText="DELETE" onConfirm={remove} onClose={() => setDel(false)}>
         <p>All participants, invitation links and the assignment record for <strong>{event.name}</strong> will be permanently deleted.</p>
       </ConfirmDialog>
     </div>

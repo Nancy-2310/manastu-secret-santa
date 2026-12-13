@@ -6,7 +6,7 @@ import { renderInviteEmail } from "./email-template";
 import { DomainError, getEvent, issueToken, listParticipants } from "./service";
 import { hashToken } from "./tokens";
 
-export const LIVE_CONFIRMATION = "SEND LIVE INVITATIONS";
+export const LIVE_CONFIRMATION = "SEND";
 
 type SendArgs = { to: string; subject: string; html: string; text: string; idempotencyKey: string };
 

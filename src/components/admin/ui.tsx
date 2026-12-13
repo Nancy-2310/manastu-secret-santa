@@ -74,7 +74,7 @@ export function ConfirmDialog({
     }
     if (!open && d.open) d.close();
   }, [open]);
-  const ok = !requireText || typed.trim() === requireText;
+  const ok = !requireText || typed.trim().toUpperCase() === requireText.toUpperCase();
   return (
     <dialog
       ref={ref}
