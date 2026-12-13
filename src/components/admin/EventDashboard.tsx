@@ -23,7 +23,7 @@ type Dashboard = {
   event: EventRow; participants: Participant[]; assignments: Assignment[];
   stats: { participants: number; invited: number; testInvited: number; failed: number; viewed: number; revealed: number; assigned: number };
 };
-type EmailInfo = { mode: "dry-run" | "test" | "live"; provider?: string; from: string; hasApiKey: boolean; testRecipient: string | null; liveConfirmation: string };
+type EmailInfo = { mode: "dry-run" | "test" | "live"; provider?: string; from: string; hasApiKey: boolean; missing?: string[]; testRecipient: string | null; liveConfirmation: string };
 type Tab = "participants" | "assignments" | "invitations" | "settings";
 
 export function EventDashboard({ id }: { id: string }) {
@@ -491,6 +491,7 @@ function InvitationsTab({ data, reload, info }: { data: Dashboard; reload: () =>
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<null | { ids?: string[]; onlyUnsent?: boolean; label: string }>(null);
   const [results, setResults] = useState<InviteResult[] | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
   const [preview, setPreview] = useState(false);
   const [links, setLinks] = useState<Record<string, string>>({});
   const base = `/api/admin/events/${event.id}`;
@@ -498,6 +499,7 @@ function InvitationsTab({ data, reload, info }: { data: Dashboard; reload: () =>
 
   const send = async (opts: { ids?: string[]; onlyUnsent?: boolean }) => {
     setBusy(true);
+    setSendError(null);
     try {
       const r = await api<{ mode: string; results: InviteResult[] }>(`${base}/invitations`, {
         method: "POST",
@@ -509,7 +511,9 @@ function InvitationsTab({ data, reload, info }: { data: Dashboard; reload: () =>
       setConfirm(null);
       await reload();
     } catch (err) {
+      setSendError((err as Error).message);
       toast("err", (err as Error).message);
+      setConfirm(null);
     } finally {
       setBusy(false);
     }
@@ -537,6 +541,11 @@ function InvitationsTab({ data, reload, info }: { data: Dashboard; reload: () =>
             {info?.mode === "test" && <p className="mt-1 text-sm text-silver">Test mode: every invitation is redirected to <strong>{info.testRecipient}</strong> with the participant&apos;s name in the subject. No participant receives anything.</p>}
             {info?.mode === "live" && <p className="mt-1 text-sm text-[#ff8b98]">LIVE mode: invitations go to the real participant email addresses from <strong>{info.from}</strong>.</p>}
             {!locked && <p className="mt-2 text-sm text-gold">Lock the draw before sending invitations.</p>}
+            {!!info?.missing?.length && (
+              <p className="mt-2 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-sm text-gold">
+                Email isn&apos;t set up on the server yet. Missing in Vercel → Settings → Environment Variables: <strong>{info.missing.join(", ")}</strong>. Add them and redeploy.
+              </p>
+            )}
             <p className="mt-2 text-xs text-silver/60">Sending (or resending) always issues a new link and invalidates the old one. Assignments never change.</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -550,6 +559,13 @@ function InvitationsTab({ data, reload, info }: { data: Dashboard; reload: () =>
           <iframe title="Invitation email preview" src={`${base}/email-preview`} sandbox="" className="mt-6 h-[720px] w-full rounded-2xl border border-white/10 bg-white" />
         )}
       </section>
+
+      {sendError && (
+        <section role="alert" className="flex items-start justify-between gap-4 rounded-3xl border border-xmas/50 bg-xmas/15 p-5 text-sm">
+          <div><strong className="font-display">Sending failed.</strong> <span>{sendError}</span></div>
+          <button className="text-xs text-silver hover:text-white" onClick={() => setSendError(null)}>Dismiss</button>
+        </section>
+      )}
 
       {results && (
         <section className="glass rounded-3xl p-6" aria-live="polite">

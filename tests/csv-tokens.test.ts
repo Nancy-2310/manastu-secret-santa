@@ -55,3 +55,18 @@ describe("invitation email template", () => {
     expect(e.html).not.toMatch(/recipient name/i);
   });
 });
+
+describe("env()", () => {
+  it("forgives quotes and pasted NAME= prefixes", async () => {
+    const { env } = await import("@/lib/config");
+    process.env.SMTP_HOST = ' "SMTP_HOST=smtp.gmail.com" ';
+    expect(env("SMTP_HOST")).toBe("smtp.gmail.com");
+    process.env.SMTP_HOST = "SMTP_HOST=smtp.gmail.com";
+    expect(env("SMTP_HOST")).toBe("smtp.gmail.com");
+    process.env.SMTP_HOST = "'smtp.gmail.com'";
+    expect(env("SMTP_HOST")).toBe("smtp.gmail.com");
+    process.env.SMTP_HOST = "   ";
+    expect(env("SMTP_HOST")).toBeUndefined();
+    delete process.env.SMTP_HOST;
+  });
+});

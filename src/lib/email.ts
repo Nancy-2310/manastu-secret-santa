@@ -109,10 +109,9 @@ export async function sendInvitations(
   if (s.mode === "live" && opts.confirm !== LIVE_CONFIRMATION) {
     throw new DomainError(`Live sending requires the confirmation phrase "${LIVE_CONFIRMATION}".`, 400);
   }
-  if (s.mode === "test" && !s.testRecipient) throw new DomainError("EMAIL_TEST_RECIPIENT is required in test mode.", 400);
-  if (s.mode !== "dry-run" && !s.configured) {
+  if (s.missing.length) {
     throw new DomainError(
-      s.provider === "smtp" ? "SMTP is not configured (SMTP_HOST, SMTP_USER, SMTP_PASS)." : "RESEND_API_KEY is not configured.",
+      `Email is not set up on the server. Missing in Vercel → Settings → Environment Variables: ${s.missing.join(", ")}. Add them, then redeploy.`,
       400,
     );
   }

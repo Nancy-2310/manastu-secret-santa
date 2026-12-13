@@ -15,6 +15,7 @@ export const GET = adminRoute<Ctx>(async () => {
     from: s.from,
     provider: s.provider,
     hasApiKey: s.configured,
+    missing: s.missing,
     testRecipient: s.mode === "test" ? s.testRecipient : null,
     liveConfirmation: LIVE_CONFIRMATION,
   });
