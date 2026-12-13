@@ -482,7 +482,7 @@ function AssignmentsTab({ data, reload }: { data: Dashboard; reload: () => Promi
 // ---------------------------------------------------------------------------
 // Invitations
 // ---------------------------------------------------------------------------
-type InviteResult = { participantId: string; name: string; deliveredTo: string | null; status: string; error?: string; link?: string };
+type InviteResult = { participantId: string; name: string; deliveredTo: string | null; status: string; error?: string; note?: string; link?: string };
 
 function InvitationsTab({ data, reload, info }: { data: Dashboard; reload: () => Promise<void>; info: EmailInfo | null }) {
   const toast = useToast();
@@ -579,6 +579,7 @@ function InvitationsTab({ data, reload, info }: { data: Dashboard; reload: () =>
                 <StatusPill status={r.status} /> <strong>{r.name}</strong>
                 {r.deliveredTo && <span className="text-silver">→ {r.deliveredTo}</span>}
                 {r.error && <span className="text-[#ff8b98]">{r.error}</span>}
+                {r.note && <span className="w-full text-xs text-gold">{r.note}</span>}
                 {r.link && <a href={r.link} target="_blank" rel="noopener noreferrer" className="break-all text-xs text-plasma underline">{r.link}</a>}
               </li>
             ))}

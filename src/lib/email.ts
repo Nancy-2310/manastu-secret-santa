@@ -66,8 +66,14 @@ export async function sendViaSmtp(args: SendArgs): Promise<{ id: string }> {
     html: args.html,
     text: args.text,
     ...(s.replyTo ? { replyTo: s.replyTo } : {}),
+    // Unique per send: stops Gmail from collapsing repeat invitations into one old conversation.
     headers: { "X-Entity-Ref-ID": args.idempotencyKey },
   });
+  // Nodemailer resolves even when the server refused some recipients, so check explicitly.
+  const rejected = (info.rejected ?? []).map(String);
+  if (rejected.length || !(info.accepted ?? []).length) {
+    throw new Error(`Mail server refused ${rejected.join(", ") || args.to}: ${info.response ?? "no response"}`);
+  }
   return { id: info.messageId };
 }
 
@@ -86,6 +92,8 @@ export type InviteResult = {
   deliveredTo: string | null;
   status: "dry_run" | "test_sent" | "sent" | "failed";
   error?: string;
+  /** Advice shown next to a successful send, e.g. a self-send that Gmail hides from the inbox. */
+  note?: string;
   /** Only returned in dry-run mode so the organiser can test links without email. */
   link?: string;
 };
@@ -168,7 +176,14 @@ export async function sendInvitations(
                 invite_message_id = $3, invite_attempts = invite_attempts + 1 where id = $1`,
         [p.id, status, id],
       );
-      results.push({ participantId: p.id, name: p.name, deliveredTo: to, status });
+      const self = s.provider === "smtp" && smtpSettings().user?.toLowerCase() === to.toLowerCase();
+      results.push({
+        participantId: p.id,
+        name: p.name,
+        deliveredTo: to,
+        status,
+        ...(self ? { note: "This is the sending Gmail account itself. Gmail files mail you send to yourself under Sent, not Inbox." } : {}),
+      });
     } catch (err) {
       const msg = err instanceof Error ? err.message.slice(0, 500) : "Unknown error";
       await query(
@@ -177,7 +192,8 @@ export async function sendInvitations(
       );
       results.push({ participantId: p.id, name: p.name, deliveredTo: to, status: "failed", error: msg });
     }
-    await sleep(150); // stay well under Resend's rate limit
+    // Pace sends: Resend has a rate limit and Gmail is wary of rapid bursts.
+    await sleep(s.provider === "smtp" ? 500 : 150);
   }
   return { mode: s.mode, results };
 }
