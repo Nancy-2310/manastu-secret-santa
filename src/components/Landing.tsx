@@ -29,6 +29,9 @@ export function Landing({ christmas }: { christmas: string }) {
       <main id="main">
         <section ref={hero} className="relative mx-auto grid min-h-[calc(100dvh-72px)] max-w-6xl items-center gap-10 px-4 pb-16 sm:px-8 lg:grid-cols-[1.1fr_0.9fr]">
           <motion.div style={{ y: textY, opacity: fade }} className="text-center lg:text-left">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex justify-center lg:justify-start">
+              <Logo variant="stacked" className="w-44 sm:w-56" />
+            </motion.div>
             <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="font-display text-[0.7rem] tracking-[0.5em] text-plasma uppercase glow-plasma">
               Manastu Space · Christmas Mission {christmas.slice(0, 4)}
             </motion.p>

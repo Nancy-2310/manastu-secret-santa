@@ -41,7 +41,7 @@ export function renderInviteEmail(i: InviteEmailInput) {
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#080E2B;border:1px solid #1f3a66;border-radius:20px;overflow:hidden;">
     <tr><td style="height:6px;background:#D7263D;background-image:repeating-linear-gradient(90deg,#D7263D 0 24px,#F5F7FB 24px 48px);font-size:0;line-height:0;">&nbsp;</td></tr>
     <tr><td align="center" style="padding:36px 32px 8px;">
-      ${i.logoUrl ? `<img src="${esc(i.logoUrl)}" width="220" alt="Manastu Space" style="display:block;width:220px;max-width:70%;height:auto;border:0;margin:0 auto 18px;">` : `<div style="font-family:Aptos,'Segoe UI',Arial,sans-serif;font-weight:700;letter-spacing:6px;font-size:14px;color:#FFFFFF;margin-bottom:18px;">MANASTU&nbsp;SPACE</div>`}
+      ${i.logoUrl ? `<img src="${esc(i.logoUrl)}" width="330" alt="Manastu Space" style="display:block;width:330px;max-width:80%;height:auto;border:0;margin:0 auto 14px;">` : `<div style="font-family:Aptos,'Segoe UI',Arial,sans-serif;font-weight:700;letter-spacing:6px;font-size:14px;color:#FFFFFF;margin-bottom:18px;">MANASTU&nbsp;SPACE</div>`}
       <div style="font-family:Aptos,'Segoe UI',Arial,sans-serif;font-size:12px;letter-spacing:4px;color:#38B6FF;text-transform:uppercase;">Incoming transmission · Priority: Festive</div>
     </td></tr>
     <tr><td align="center" style="padding:8px 32px 0;">

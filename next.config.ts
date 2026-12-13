@@ -17,6 +17,9 @@ const privateHeaders = [
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["pg", "exceljs"],
+  outputFileTracingIncludes: {
+    "/api/admin/events/[id]/export": ["./public/brand/manastu-logo-navy.png"],
+  },
   poweredByHeader: false,
   turbopack: {
     rules: {

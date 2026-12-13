@@ -201,6 +201,7 @@ export function MissionExperience(props: MissionProps) {
         <AnimatePresence mode="wait">
           {stage === "welcome" && (
             <Panel key="welcome" side={render === "3d"}>
+              <Logo variant="stacked" className="mx-auto mb-6 w-32 sm:w-40" />
               <p className="font-display text-[0.7rem] tracking-[0.5em] text-plasma uppercase glow-plasma">Incoming transmission</p>
               <h1 className="mt-4 font-display text-3xl leading-tight font-extrabold tracking-wide sm:text-5xl">
                 THE UNIVERSE HAS A<br />

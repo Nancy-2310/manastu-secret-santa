@@ -1,4 +1,6 @@
 import "server-only";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import ExcelJS from "exceljs";
 import { toCsv } from "./csv";
 import type { AssignmentRecord, EventRow } from "./service";
@@ -44,6 +46,14 @@ export async function assignmentsXlsx(event: EventRow, records: AssignmentRecord
   ws.mergeCells("A2:F2");
   ws.getCell("A2").value = `Status: ${event.status.toUpperCase()} · Exported ${iso(new Date())}`;
   ws.getCell("A2").font = { italic: true, color: { argb: "FF183256" } };
+  // Official logo in the top-right corner (navy version on the white sheet).
+  try {
+    const logo = await readFile(join(process.cwd(), "public", "brand", "manastu-logo-navy.png"));
+    const id = wb.addImage({ buffer: logo as unknown as ExcelJS.Buffer, extension: "png" });
+    ws.addImage(id, { tl: { col: 6.2, row: 0.1 }, ext: { width: 150, height: 75 } });
+  } catch {
+    /* logo is optional */
+  }
   const header = ws.getRow(3);
   header.values = [...EXPORT_HEADERS];
   header.font = { bold: true, color: { argb: "FFFFFFFF" } };

@@ -26,6 +26,8 @@ export default async function PrintPage({ params }: { params: Promise<{ id: stri
       <div className="mx-auto max-w-5xl">
         <div className="flex items-start justify-between border-b-4 border-[#03083C] pb-4">
           <div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/manastu-logo-navy.png" alt="Manastu Space" className="mb-3 h-auto w-40" />
             <p className="text-xs font-bold tracking-[0.3em] text-[#38B6FF] uppercase">Manastu Space · Confidential</p>
             <h1 className="mt-1 text-2xl font-extrabold">{event.name}</h1>
             <p className="text-sm text-[#183256]">Secret Santa assignment record · status {event.status} · printed {new Date().toLocaleString("en-GB")}</p>

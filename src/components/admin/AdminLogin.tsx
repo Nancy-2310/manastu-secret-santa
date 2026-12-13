@@ -29,7 +29,7 @@ export function AdminLogin({ configured }: { configured: boolean }) {
   return (
     <main id="main" className="flex min-h-dvh items-center justify-center px-4">
       <form onSubmit={submit} className="glass w-full max-w-sm rounded-3xl p-8">
-        <Logo />
+        <Logo variant="stacked" className="mx-auto w-40" />
         <h1 className="mt-6 font-display text-2xl font-bold">Mission Control</h1>
         <p className="mt-1 text-sm text-silver">Organiser access only.</p>
         {!configured ? (

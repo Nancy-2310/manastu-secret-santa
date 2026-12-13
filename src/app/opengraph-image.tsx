@@ -1,10 +1,14 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 export const alt = "Manastu Space Secret Santa: the universe has a Christmas secret";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OG() {
+export default async function OG() {
+  const logo = await readFile(join(process.cwd(), "public", "brand", "manastu-logo-white.png"));
+  const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
   return new ImageResponse(
     (
       <div
@@ -13,7 +17,8 @@ export default function OG() {
           background: "radial-gradient(ellipse at top, #183256 0%, #080E2B 50%, #02041A 100%)", color: "white", fontFamily: "sans-serif",
         }}
       >
-        <div style={{ fontSize: 26, letterSpacing: 14, color: "#38B6FF" }}>MANASTU SPACE</div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logoSrc} width={300} height={150} alt="" />
         <div style={{ display: "flex", position: "relative", width: 140, height: 130, marginTop: 30 }}>
           <div style={{ position: "absolute", left: 10, top: 34, width: 120, height: 96, background: "#D7263D", borderRadius: 10 }} />
           <div style={{ position: "absolute", left: 0, top: 14, width: 140, height: 30, background: "#E23A4F", borderRadius: 8 }} />
