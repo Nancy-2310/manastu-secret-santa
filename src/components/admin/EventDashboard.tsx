@@ -23,7 +23,7 @@ type Dashboard = {
   event: EventRow; participants: Participant[]; assignments: Assignment[];
   stats: { participants: number; invited: number; testInvited: number; failed: number; viewed: number; revealed: number; assigned: number };
 };
-type EmailInfo = { mode: "dry-run" | "test" | "live"; from: string; hasApiKey: boolean; testRecipient: string | null; liveConfirmation: string };
+type EmailInfo = { mode: "dry-run" | "test" | "live"; provider?: string; from: string; hasApiKey: boolean; testRecipient: string | null; liveConfirmation: string };
 type Tab = "participants" | "assignments" | "invitations" | "settings";
 
 export function EventDashboard({ id }: { id: string }) {
@@ -168,7 +168,7 @@ function EmailModeBadge({ info }: { info: EmailInfo }) {
   const text =
     info.mode === "live" ? "LIVE email: real participants" : info.mode === "test" ? `TEST email → ${info.testRecipient ?? "?"}` : "DRY RUN: no emails are sent";
   const cls = info.mode === "live" ? "border-xmas/60 bg-xmas/15 text-[#ff8b98]" : info.mode === "test" ? "border-gold/50 bg-gold/10 text-gold" : "border-silver/30 bg-white/5 text-silver";
-  return <span className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${cls}`}>✉️ {text}</span>;
+  return <span className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${cls}`}>✉️ {text}{info.mode !== "dry-run" && info.provider ? ` · via ${info.provider === "smtp" ? "SMTP" : "Resend"}` : ""}</span>;
 }
 
 // ---------------------------------------------------------------------------

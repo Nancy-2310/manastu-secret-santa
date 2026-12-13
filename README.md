@@ -45,6 +45,8 @@ Organiser                                     Participant
 |---|---|---|
 | **Vercel Hobby** | 1M function invocations/month, 100 GB transfer, 300 s max function duration, 1 cron job/day | Plenty for a company Secret Santa. ⚠️ Vercel's fair-use policy says Hobby is for **personal, non-commercial** use. An internal office party app is a grey area; if you want to be strictly compliant use the Pro trial or deploy to another host (the app is a standard Next.js server). |
 | **Supabase Free** | 2 projects, 500 MB database | Tiny usage here. ⚠️ Free projects **pause after ~7 days of low activity**. This app ships a daily Vercel cron (`/api/cron/keepalive`) that runs `select 1` to keep it awake. A paused project can be resumed from the Supabase dashboard; no data is lost. |
+| **Gmail SMTP** | ~500 emails/day per Gmail account | No domain needed; just an App Password. Recommended for this app. |
+| **Brevo Free** | 300 emails/day | No domain needed; verify one sender email address. |
 | **Resend Free** | **100 emails/day, 3,000/month**, 1 verified domain (3 per account), 10 requests/second | Enough for ~90 invitations per day (the app refuses bigger batches). ⚠️ Without a verified domain you can only send **from `onboarding@resend.dev` to your own Resend account email**. To email real colleagues you must verify a domain you control (e.g. a subdomain like `santa.manastuspace.com`) by adding DNS records. |
 
 Sources: [Resend quotas](https://resend.com/docs/knowledge-base/account-quotas-and-limits), [Supabase pausing](https://supabase.com/docs/guides/platform/free-project-pausing), [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Vercel fair use](https://vercel.com/docs/limits/fair-use-guidelines).
@@ -75,7 +77,15 @@ Keep `EMAIL_MODE=dry-run` locally: invitation "sends" just generate links that a
 
 RLS is enabled on every table with no policies, and table privileges are revoked from Supabase's `anon` / `authenticated` roles, so the public Supabase REST API exposes nothing. Only the Next.js server (using the database connection string) can read data.
 
-### 2. Resend (email)
+### 2. Email
+
+**Option A: Gmail SMTP (free, no domain needed, recommended for a one-off office event).** About 500 emails/day from a normal Gmail account.
+1. Turn on 2-Step Verification for the Google account, then create an **App password** at https://myaccount.google.com/apppasswords.
+2. Set `EMAIL_PROVIDER=smtp`, `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`, `SMTP_USER=<gmail address>`, `SMTP_PASS=<app password>`, `EMAIL_FROM=Manastu Space Mission Control <same gmail address>`.
+
+**Option B: Brevo SMTP (free, 300 emails/day).** Sign up, verify your sender email under *Senders*, then use `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`, and the SMTP login + SMTP key from *SMTP & API → SMTP*.
+
+**Option C: Resend** (needs a verified domain to email other people):
 1. Sign up at [resend.com](https://resend.com) → **API Keys** → create a key with *Sending access* → `RESEND_API_KEY`.
 2. For testing: `EMAIL_MODE=test`, `EMAIL_FROM=Manastu Space Mission Control <onboarding@resend.dev>`, `EMAIL_TEST_RECIPIENT=<the email you signed up to Resend with>`.
 3. For real invitations: **Domains → Add domain**, add the DNS records it shows (SPF/DKIM) at your DNS provider, wait for "Verified", then set `EMAIL_FROM=Manastu Space Mission Control <santa@your-verified-domain>`.

@@ -1,6 +1,7 @@
 import "server-only";
+import nodemailer from "nodemailer";
 import { query } from "./db";
-import { emailSettings, siteUrl, type EmailMode } from "./config";
+import { emailSettings, siteUrl, smtpSettings, type EmailMode } from "./config";
 import { renderInviteEmail } from "./email-template";
 import { DomainError, getEvent, issueToken, listParticipants } from "./service";
 import { hashToken } from "./tokens";
@@ -34,6 +35,34 @@ export async function sendViaResend(args: SendArgs): Promise<{ id: string }> {
   return { id: body.id };
 }
 
+/** Send one email over SMTP (Gmail app password, Brevo, Outlook, …). */
+export async function sendViaSmtp(args: SendArgs): Promise<{ id: string }> {
+  const s = emailSettings();
+  const smtp = smtpSettings();
+  if (!smtp.host || !smtp.user || !smtp.pass) throw new Error("SMTP_HOST, SMTP_USER and SMTP_PASS must be configured");
+  const transport = nodemailer.createTransport({
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    auth: { user: smtp.user, pass: smtp.pass },
+  });
+  const info = await transport.sendMail({
+    from: s.from,
+    to: args.to,
+    subject: args.subject,
+    html: args.html,
+    text: args.text,
+    ...(s.replyTo ? { replyTo: s.replyTo } : {}),
+    headers: { "X-Entity-Ref-ID": args.idempotencyKey },
+  });
+  return { id: info.messageId };
+}
+
+/** The sender for the configured provider. */
+export function defaultSender(): (a: SendArgs) => Promise<{ id: string }> {
+  return emailSettings().provider === "smtp" ? sendViaSmtp : sendViaResend;
+}
+
 export function missionLink(token: string) {
   return `${siteUrl()}/mission/${token}`;
 }
@@ -59,7 +88,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function sendInvitations(
   eventId: string,
   opts: { participantIds?: string[]; confirm?: string; onlyUnsent?: boolean },
-  sender: (a: SendArgs) => Promise<{ id: string }> = sendViaResend,
+  sender: (a: SendArgs) => Promise<{ id: string }> = defaultSender(),
 ): Promise<{ mode: EmailMode; results: InviteResult[] }> {
   const s = emailSettings();
   const event = await getEvent(eventId);
@@ -68,7 +97,12 @@ export async function sendInvitations(
     throw new DomainError(`Live sending requires the confirmation phrase "${LIVE_CONFIRMATION}".`, 400);
   }
   if (s.mode === "test" && !s.testRecipient) throw new DomainError("EMAIL_TEST_RECIPIENT is required in test mode.", 400);
-  if (s.mode !== "dry-run" && !s.apiKey) throw new DomainError("RESEND_API_KEY is not configured.", 400);
+  if (s.mode !== "dry-run" && !s.configured) {
+    throw new DomainError(
+      s.provider === "smtp" ? "SMTP is not configured (SMTP_HOST, SMTP_USER, SMTP_PASS)." : "RESEND_API_KEY is not configured.",
+      400,
+    );
+  }
 
   let targets = await listParticipants(eventId);
   if (opts.participantIds?.length) {
@@ -78,7 +112,7 @@ export async function sendInvitations(
   if (opts.onlyUnsent) targets = targets.filter((p) => p.invite_status !== "sent");
   if (!targets.length) throw new DomainError("No participants to invite.", 400);
   if (targets.length > 90 && s.mode !== "dry-run") {
-    throw new DomainError("Resend's free tier allows 100 emails/day. Send in batches of 90 or fewer.", 400);
+    throw new DomainError("Free email plans have daily limits. Send in batches of 90 or fewer.", 400);
   }
 
   const logoUrl = `${siteUrl()}/brand/email-header.png`;

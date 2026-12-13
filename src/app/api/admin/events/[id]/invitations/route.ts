@@ -13,7 +13,8 @@ export const GET = adminRoute<Ctx>(async () => {
   return json({
     mode: s.mode,
     from: s.from,
-    hasApiKey: Boolean(s.apiKey),
+    provider: s.provider,
+    hasApiKey: s.configured,
     testRecipient: s.mode === "test" ? s.testRecipient : null,
     liveConfirmation: LIVE_CONFIRMATION,
   });
