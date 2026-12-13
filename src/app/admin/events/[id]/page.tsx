@@ -14,7 +14,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   if (!uuidSchema.safeParse(id).success) notFound();
   return (
-    <div className="relative min-h-dvh">
+    <div className="relative isolate min-h-dvh">
       <SpaceBackdrop snow={false} planet={false} />
       <EventDashboard id={id} />
     </div>

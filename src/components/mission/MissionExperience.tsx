@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Countdown } from "@/components/Countdown";
 import { Starfield } from "@/components/space/Starfield";
+import { EarthHorizon, HudRulers } from "@/components/space/SpaceBackdrop";
+import { SectionTag } from "@/components/space/Hud";
 import { DEFAULT_MESSAGES, firstName } from "@/lib/messages";
 import { audio } from "./audio";
 import { CssGiftBox } from "./CssGiftBox";
@@ -168,12 +170,13 @@ export function MissionExperience(props: MissionProps) {
         {render === "3d" ? (
           <MissionScene stage={stage} charge={charge} tier={tier} onDegrade={() => setRender("lite")} />
         ) : (
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#183256_0%,#080E2B_45%,#02041A_100%)]">
+          <div className="absolute inset-0 bg-[linear-gradient(155deg,#102545_0%,#080E2B_38%,#020313_75%)]">
+            <EarthHorizon className="-bottom-[62vmin] -left-[30vmin] h-[110vmin] w-[110vmin] opacity-80" />
             <Starfield />
-            <div className="absolute -bottom-[38vmin] -right-[22vmin] h-[80vmin] w-[80vmin] rounded-full bg-[radial-gradient(circle_at_30%_30%,#2b5d93_0%,#183256_35%,#080E2B_70%)] opacity-70 shadow-[0_0_120px_30px_rgba(56,182,255,0.18)]" />
           </div>
         )}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(2,4,26,0.75)_100%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(2,3,19,0.75)_100%)]" />
+        <HudRulers />
       </div>
 
       {/* Top bar */}
@@ -201,8 +204,7 @@ export function MissionExperience(props: MissionProps) {
         <AnimatePresence mode="wait">
           {stage === "welcome" && (
             <Panel key="welcome" side={render === "3d"}>
-              <Logo variant="stacked" className="mx-auto mb-6 w-32 sm:w-40" />
-              <p className="font-display text-[0.7rem] tracking-[0.5em] text-plasma uppercase glow-plasma">Incoming transmission</p>
+              <SectionTag className="justify-center">Incoming transmission</SectionTag>
               <h1 className="mt-4 font-display text-3xl leading-tight font-extrabold tracking-wide sm:text-5xl">
                 THE UNIVERSE HAS A<br />
                 <span className="text-gold-gradient">CHRISTMAS SECRET…</span>

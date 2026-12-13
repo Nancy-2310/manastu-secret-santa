@@ -11,7 +11,7 @@ export default async function AdminPage() {
   const configured = adminConfigured();
   const authed = configured && (await isAdmin());
   return (
-    <div className="relative min-h-dvh">
+    <div className="relative isolate min-h-dvh">
       <SpaceBackdrop snow={false} planet={!authed} />
       {authed ? <EventsHome /> : <AdminLogin configured={configured} />}
     </div>

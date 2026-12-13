@@ -19,8 +19,8 @@ export function Logo({ className = "", tone = "light", variant = "lockup", compa
   }
   return (
     <span className={`inline-flex items-center gap-3 ${className}`} aria-label="Manastu Space" role="img">
-      <img src={`/brand/manastu-emblem-${c}.png`} alt="" className="h-9 w-auto sm:h-10" />
-      <img src={`/brand/manastu-wordmark-${c}.png`} alt="" className="hidden h-auto w-[150px] min-[380px]:block sm:w-[170px]" />
+      <img src={`/brand/manastu-emblem-${c}.png`} alt="" className="h-8 w-auto sm:h-10" />
+      <img src={`/brand/manastu-wordmark-${c}.png`} alt="" className="hidden h-auto w-[120px] min-[360px]:block sm:w-[170px]" />
     </span>
   );
 }

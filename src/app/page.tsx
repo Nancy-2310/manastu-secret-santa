@@ -11,7 +11,7 @@ export default function Home() {
   const now = new Date();
   const year = now.getMonth() === 11 && now.getDate() > 25 ? now.getFullYear() + 1 : now.getFullYear();
   return (
-    <div className="relative min-h-dvh">
+    <div className="relative isolate min-h-dvh">
       <SpaceBackdrop />
       <Landing christmas={`${year}-12-25`} />
     </div>
