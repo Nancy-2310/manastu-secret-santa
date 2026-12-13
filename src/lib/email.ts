@@ -1,5 +1,5 @@
 import "server-only";
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 import { query } from "./db";
 import { emailSettings, siteUrl, smtpSettings, type EmailMode } from "./config";
 import { renderInviteEmail } from "./email-template";
@@ -35,17 +35,30 @@ export async function sendViaResend(args: SendArgs): Promise<{ id: string }> {
   return { id: body.id };
 }
 
+let transportCache: { key: string; transport: Transporter } | null = null;
+
 /** Send one email over SMTP (Gmail app password, Brevo, Outlook, …). */
 export async function sendViaSmtp(args: SendArgs): Promise<{ id: string }> {
   const s = emailSettings();
   const smtp = smtpSettings();
   if (!smtp.host || !smtp.user || !smtp.pass) throw new Error("SMTP_HOST, SMTP_USER and SMTP_PASS must be configured");
-  const transport = nodemailer.createTransport({
-    host: smtp.host,
-    port: smtp.port,
-    secure: smtp.secure,
-    auth: { user: smtp.user, pass: smtp.pass },
-  });
+  // One pooled connection is reused for a whole batch (much faster for 200+ invites).
+  const key = `${smtp.host}|${smtp.port}|${smtp.secure}|${smtp.user}|${smtp.pass}`;
+  if (!transportCache || transportCache.key !== key) {
+    transportCache?.transport.close();
+    transportCache = {
+      key,
+      transport: nodemailer.createTransport({
+        pool: true,
+        maxConnections: 1,
+        host: smtp.host,
+        port: smtp.port,
+        secure: smtp.secure,
+        auth: { user: smtp.user, pass: smtp.pass },
+      }),
+    };
+  }
+  const transport = transportCache.transport;
   const info = await transport.sendMail({
     from: s.from,
     to: args.to,
@@ -111,8 +124,10 @@ export async function sendInvitations(
   }
   if (opts.onlyUnsent) targets = targets.filter((p) => p.invite_status !== "sent");
   if (!targets.length) throw new DomainError("No participants to invite.", 400);
-  if (targets.length > 90 && s.mode !== "dry-run") {
-    throw new DomainError("Free email plans have daily limits. Send in batches of 90 or fewer.", 400);
+  // Daily caps: Resend free = 100/day, Gmail ≈ 500/day, Brevo free = 300/day.
+  const batchLimit = Number(process.env.EMAIL_BATCH_LIMIT ?? (s.provider === "smtp" ? 280 : 90));
+  if (targets.length > batchLimit && s.mode !== "dry-run") {
+    throw new DomainError(`At most ${batchLimit} invitations per send (free email plans have daily limits). Select fewer participants or send in batches.`, 400);
   }
 
   const logoUrl = `${siteUrl()}/brand/email-header.png`;

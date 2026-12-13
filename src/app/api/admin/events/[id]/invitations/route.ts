@@ -6,7 +6,7 @@ import { uuidSchema } from "@/lib/validation";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export const maxDuration = 60;
+export const maxDuration = 300; // ~200 SMTP sends fit comfortably
 
 export const GET = adminRoute<Ctx>(async () => {
   const s = emailSettings();
