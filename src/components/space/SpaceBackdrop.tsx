@@ -1,4 +1,5 @@
 import { Starfield } from "./Starfield";
+import { SantaSleigh } from "./SantaSleigh";
 
 /**
  * Earth seen from low orbit, in the style of manastuspace.com: a large planet
@@ -52,6 +53,8 @@ export function HudRulers() {
 /** Deep-space backdrop matching manastuspace.com: near-black navy, Earth horizon, HUD rulers, stars and snow. */
 export function SpaceBackdrop({ snow = true, planet = true }: { snow?: boolean; planet?: boolean }) {
   return (
+    <>
+    <SantaSleigh />
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[linear-gradient(155deg,#102545_0%,#080E2B_38%,#020313_75%)]">
       <div className="absolute -left-1/4 top-[-20%] h-[70vh] w-[90vw] animate-aurora rounded-full bg-[radial-gradient(closest-side,rgba(56,182,255,0.16),transparent)] blur-3xl" />
       <div className="absolute -right-1/4 top-[10%] h-[60vh] w-[70vw] animate-aurora rounded-full bg-[radial-gradient(closest-side,rgba(215,38,61,0.1),transparent)] blur-3xl [animation-delay:-6s]" />
@@ -60,5 +63,6 @@ export function SpaceBackdrop({ snow = true, planet = true }: { snow?: boolean; 
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(2,3,19,0.75)_100%)]" />
       <HudRulers />
     </div>
+    </>
   );
 }

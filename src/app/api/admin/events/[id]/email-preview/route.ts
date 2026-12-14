@@ -15,6 +15,7 @@ export const GET = adminRoute<Ctx>(async (_req, { params }) => {
     eventDate: event.event_date,
     giftBudget: event.gift_budget,
     logoUrl: `${siteUrl()}/brand/email-header.png`,
+    sleighUrl: `${siteUrl()}/brand/santa-sleigh.gif`,
   });
   return new Response(html, {
     headers: { ...noStore, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": "script-src 'none'" },

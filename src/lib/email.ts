@@ -149,6 +149,7 @@ export async function sendInvitations(
       eventDate: event.event_date,
       giftBudget: event.gift_budget,
       logoUrl,
+      sleighUrl: `${siteUrl()}/brand/santa-sleigh.gif`,
     });
     if (s.mode === "dry-run") {
       await query(

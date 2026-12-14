@@ -248,3 +248,41 @@ body {
 .table-admin tbody tr:hover {
   background: rgba(56, 182, 255, 0.04);
 }
+
+/* Santa's sleigh flight across every page */
+.santa-flight {
+  animation: santa-fly 16s linear infinite;
+  animation-delay: 1.5s;
+  transform: translateX(-120%);
+}
+.santa-bob {
+  animation: santa-bob 2.4s ease-in-out infinite;
+}
+.santa-trail {
+  background: linear-gradient(90deg, transparent, rgba(242, 193, 78, 0.15) 40%, rgba(242, 193, 78, 0.75));
+  border-radius: 999px;
+  filter: blur(0.5px);
+  box-shadow: 0 0 12px rgba(242, 193, 78, 0.6);
+}
+.santa-trail::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+  background-image: radial-gradient(circle, #fff4cf 0 1.5px, transparent 2px);
+  background-size: 26px 18px;
+  opacity: 0.8;
+  animation: var(--animate-twinkle);
+}
+@keyframes santa-fly {
+  0% { transform: translate3d(-120%, 3vh, 0) rotate(-4deg); }
+  30% { transform: translate3d(45vw, -1vh, 0) rotate(-2deg); }
+  60%, 100% { transform: translate3d(110vw, 2vh, 0) rotate(-5deg); }
+}
+@keyframes santa-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .santa-flight { animation: none; transform: translate3d(calc(100vw - 280px), 0, 0); }
+  .santa-trail { display: none; }
+}

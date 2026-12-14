@@ -14,6 +14,8 @@ export type InviteEmailInput = {
   eventDate?: string | null;
   giftBudget?: string | null;
   logoUrl?: string | null;
+  /** Animated GIF of Santa's sleigh and reindeer (absolute URL). */
+  sleighUrl?: string | null;
 };
 
 function prettyDate(d?: string | null) {
@@ -45,8 +47,9 @@ export function renderInviteEmail(i: InviteEmailInput) {
       ${i.logoUrl ? `<img src="${esc(i.logoUrl)}" width="330" alt="Manastu Space" style="display:block;width:330px;max-width:80%;height:auto;border:0;margin:0 auto 14px;">` : `<div style="font-family:Aptos,'Segoe UI',Arial,sans-serif;font-weight:700;letter-spacing:6px;font-size:14px;color:#FFFFFF;margin-bottom:18px;">MANASTU&nbsp;SPACE</div>`}
       <div style="font-family:Aptos,'Segoe UI',Arial,sans-serif;font-size:12px;letter-spacing:4px;color:#38B6FF;text-transform:uppercase;">Incoming transmission · Priority: Festive</div>
     </td></tr>
+    ${i.sleighUrl ? `<tr><td align="center" style="padding:14px 0 0;"><img src="${esc(i.sleighUrl)}" width="600" alt="Santa flying his sleigh, pulled by reindeer, across the night sky" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>` : ""}
     <tr><td align="center" style="padding:8px 32px 0;">
-      <div style="font-size:56px;line-height:1;">🎁</div>
+      ${i.sleighUrl ? "" : `<div style="font-size:56px;line-height:1;">🎁</div>`}
       <h1 style="margin:16px 0 4px;font-family:Aptos,'Segoe UI',Arial,sans-serif;font-weight:800;font-size:30px;line-height:1.2;color:#FFFFFF;">Hello Space Explorer${name ? `, ${name}` : ""}!</h1>
       <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#C9D1E0;">${esc(i.eventName)}</p>
     </td></tr>

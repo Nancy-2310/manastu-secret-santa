@@ -7,6 +7,7 @@ import { CelebrationDate, CelebrationDetails } from "@/components/CelebrationDet
 import { CELEBRATION } from "@/lib/celebration";
 import { Starfield } from "@/components/space/Starfield";
 import { EarthHorizon, HudRulers } from "@/components/space/SpaceBackdrop";
+import { SantaSleigh } from "@/components/space/SantaSleigh";
 import { SectionTag } from "@/components/space/Hud";
 import { DEFAULT_MESSAGES, firstName } from "@/lib/messages";
 import { audio } from "./audio";
@@ -185,6 +186,7 @@ export function MissionExperience(props: MissionProps) {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(2,3,19,0.75)_100%)]" />
         <HudRulers />
       </div>
+      <SantaSleigh />
 
       {/* Top bar */}
       <header className="relative z-20 flex items-center justify-between px-4 py-4 sm:px-8">
