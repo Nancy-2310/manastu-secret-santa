@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Manastu Space Secret Santa",
-    title: "The universe has a Christmas secret…",
+    title: "Find out who you're Secret Santa for!",
     description: "Your Secret Santa mission from Manastu Space Mission Control awaits.",
   },
   twitter: { card: "summary_large_image" },

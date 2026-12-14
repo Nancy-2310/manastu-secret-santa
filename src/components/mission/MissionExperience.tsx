@@ -3,7 +3,8 @@ import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
-import { Countdown } from "@/components/Countdown";
+import { CelebrationDate, CelebrationDetails } from "@/components/CelebrationDetails";
+import { CELEBRATION } from "@/lib/celebration";
 import { Starfield } from "@/components/space/Starfield";
 import { EarthHorizon, HudRulers } from "@/components/space/SpaceBackdrop";
 import { SectionTag } from "@/components/space/Hud";
@@ -212,16 +213,12 @@ export function MissionExperience(props: MissionProps) {
             <Panel key="welcome" side={render === "3d"}>
               <SectionTag className="justify-center">Incoming transmission</SectionTag>
               <h1 className="mt-4 font-display text-3xl leading-tight font-extrabold tracking-wide sm:text-5xl">
-                THE UNIVERSE HAS A<br />
-                <span className="text-gold-gradient">CHRISTMAS SECRET…</span>
+                FIND OUT WHO YOU&apos;RE<br />
+                <span className="text-gold-gradient">SECRET SANTA</span> FOR!
               </h1>
               <p className="mt-6 font-display text-xl font-semibold sm:text-2xl">Welcome, Space Explorer {explorer}! 🚀</p>
               <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-silver sm:text-base">{welcomeText}</p>
-              {props.eventDate && (
-                <div className="mt-6">
-                  <Countdown date={props.eventDate} />
-                </div>
-              )}
+              <CelebrationDate className="mt-6" />
               <button type="button" className="btn-primary mt-8" onClick={() => { audio().sfx("click"); go("briefing"); }}>
                 Initiate Christmas mission
               </button>
@@ -243,7 +240,7 @@ export function MissionExperience(props: MissionProps) {
                 <dt className="text-silver/60">Mission</dt><dd className="font-display font-semibold">Operation Silent Night</dd>
                 <dt className="text-silver/60">Orbit</dt><dd className="font-display font-semibold">Low Earth Festive Orbit</dd>
                 <dt className="text-silver/60">Propulsion</dt><dd className="font-display font-semibold">100% green Christmas cheer</dd>
-                <dt className="text-silver/60">Payload</dt><dd className="font-display font-semibold">1 gift · {props.giftBudget ? `budget ${props.giftBudget}` : "pure joy"}</dd>
+                <dt className="text-silver/60">Payload</dt><dd className="font-display font-semibold">1 gift · {CELEBRATION.minBudget.toLowerCase()}</dd>
               </dl>
               <button type="button" className="btn-primary mt-8" onClick={() => { audio().sfx("click"); go("gift"); }}>
                 Unlock my mission
@@ -255,7 +252,7 @@ export function MissionExperience(props: MissionProps) {
             <Panel key="gift" wide bare>
               <div className="flex min-h-[70dvh] flex-col items-center justify-between">
                 <div>
-                  <p className="font-display text-[0.7rem] tracking-[0.5em] text-plasma uppercase glow-plasma">Payload acquired</p>
+                  <p className="font-display text-[0.7rem] tracking-[0.5em] text-plasma uppercase glow-plasma">Reveal your Secret Santa</p>
                   <h2 className="mt-3 font-display text-2xl font-extrabold sm:text-4xl">
                     {stage === "opening" ? "Ignition! Opening your gift…" : "Your mission is inside this gift"}
                   </h2>
@@ -452,33 +449,11 @@ function RevealPanel({ mode, explorer, recipient, message, eventDate, giftBudget
             <div className="mx-auto max-w-lg space-y-3 text-sm leading-relaxed text-silver sm:text-base">
               {message.split(/\n+/).map((para, i) => <p key={i}>{para}</p>)}
             </div>
-            <dl className="mx-auto mt-6 grid max-w-md grid-cols-2 gap-3 text-left text-xs sm:text-sm">
-              <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                <dt className="text-silver/60">Mission status</dt>
-                <dd className="font-display font-bold text-plasma">{mode === "first" ? "ASSIGNED SUCCESSFULLY 🚀" : "UNDERWAY 🛰️"}</dd>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                <dt className="text-silver/60">Clearance</dt>
-                <dd className="font-display font-bold">Top secret · eyes only</dd>
-              </div>
-              {giftBudget && (
-                <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                  <dt className="text-silver/60">Gift budget</dt>
-                  <dd className="font-display font-bold text-gold">{giftBudget}</dd>
-                </div>
-              )}
-              {eventDate && (
-                <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                  <dt className="text-silver/60">Gift launch</dt>
-                  <dd className="font-display font-bold">{new Date(`${eventDate}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}</dd>
-                </div>
-              )}
-            </dl>
-            {eventDate && (
-              <div className="mt-6">
-                <Countdown date={eventDate} />
-              </div>
-            )}
+            <div className="mx-auto mt-6 max-w-md rounded-xl border border-white/10 bg-white/5 p-3 text-left text-sm">
+              <span className="text-xs text-silver/70">Mission status</span>
+              <div className="font-display font-bold text-plasma">{mode === "first" ? "ASSIGNED SUCCESSFULLY 🚀" : "UNDERWAY 🛰️"}</div>
+            </div>
+            <CelebrationDetails className="mt-3" />
             <button type="button" onClick={onToggleClassified} className="btn-primary mt-8" aria-pressed={classified}>
               {classified ? "🔓 Show my mission again" : "🤫 My mission is classified"}
             </button>

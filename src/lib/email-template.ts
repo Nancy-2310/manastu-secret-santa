@@ -1,3 +1,4 @@
+import { CELEBRATION } from "./celebration";
 import { firstName } from "./messages";
 
 export const INVITE_SUBJECT = "🎄 Your Secret Christmas Mission Awaits — Manastu Space!";
@@ -24,11 +25,11 @@ function prettyDate(d?: string | null) {
 export function renderInviteEmail(i: InviteEmailInput) {
   const name = esc(firstName(i.participantName));
   const link = esc(i.link);
-  const date = prettyDate(i.eventDate);
   const details = [
-    date ? `<strong style="color:#F2C14E;">Gift exchange:</strong> ${esc(date)}` : null,
-    i.giftBudget ? `<strong style="color:#F2C14E;">Gift budget:</strong> ${esc(i.giftBudget)}` : null,
-  ].filter(Boolean);
+    `<strong style="color:#F2C14E;">Celebration:</strong> ${esc(CELEBRATION.when)}`,
+    `<strong style="color:#F2C14E;">Gift budget:</strong> ${esc(CELEBRATION.minBudget)}`,
+    `<strong style="color:#F2C14E;">Submit your gift:</strong> by ${esc(CELEBRATION.submitBy)} at the ${esc(CELEBRATION.submitWhere)} (final deadline ${esc(CELEBRATION.finalDeadline)})`,
+  ];
 
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -91,8 +92,9 @@ export function renderInviteEmail(i: InviteEmailInput) {
     "",
     i.link,
     "",
-    ...(date ? [`Gift exchange: ${date}`] : []),
-    ...(i.giftBudget ? [`Gift budget: ${i.giftBudget}`] : []),
+    `Celebration: ${CELEBRATION.when}`,
+    `Gift budget: ${CELEBRATION.minBudget}`,
+    `Submit your gift: by ${CELEBRATION.submitBy} at the ${CELEBRATION.submitWhere} (final deadline ${CELEBRATION.finalDeadline})`,
     "Remember:",
     "* Keep your assigned identity a secret.",
     "* Do not reveal your recipient to anyone.",

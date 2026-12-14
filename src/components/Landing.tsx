@@ -3,9 +3,9 @@ import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { Logo } from "@/components/brand/Logo";
-import { Countdown } from "@/components/Countdown";
+import { CelebrationDate, CelebrationDetails } from "@/components/CelebrationDetails";
 import { CssGiftBox } from "@/components/mission/CssGiftBox";
-import { SectionTag, SleighTracker } from "@/components/space/Hud";
+import { SectionTag } from "@/components/space/Hud";
 
 const steps = [
   { icon: "📡", title: "Transmission received", body: "Every explorer gets a personal, encrypted mission link by email. One link, one person, one secret." },
@@ -30,26 +30,23 @@ export function Landing({ christmas }: { christmas: string }) {
       <main id="main">
         <section ref={hero} className="relative mx-auto grid min-h-[calc(100dvh-72px)] max-w-6xl items-center gap-10 px-4 pb-16 sm:px-8 lg:grid-cols-[1.1fr_0.9fr]">
           <motion.div style={{ y: textY, opacity: fade }} className="text-center lg:text-left">
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-10 flex justify-center lg:justify-start">
-              <SleighTracker />
-            </motion.div>
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <SectionTag>Christmas Mission {christmas.slice(0, 4)}</SectionTag>
+              <SectionTag className="justify-center lg:justify-start">Secret Santa {christmas.slice(0, 4)}</SectionTag>
             </motion.div>
             <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.8 }} className="mt-5 font-display text-4xl leading-[1.05] font-black tracking-tight sm:text-6xl lg:text-7xl">
-              The universe has a <span className="text-gold-gradient">Christmas secret…</span>
+              Find out who you&apos;re <span className="text-gold-gradient">Secret Santa</span> for!
             </motion.h1>
             <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 0.8 }} className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-silver sm:text-lg lg:mx-0">
               Welcome to the <span className="text-plasma">Manastu Space Secret Santa</span>, an intergalactic gift-delivery mission. A mysterious gift box is drifting in orbit with your Christmas assignment sealed inside.
             </motion.p>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="mt-8 flex flex-col items-center gap-4 sm:flex-row lg:justify-start">
-              <a href="#how" className="btn-plasma whitespace-nowrap">Activate thrusters ↓</a>
+              <a href="#how" className="btn-plasma whitespace-nowrap">Click here to see how it works ↓</a>
               <p className="text-sm text-silver/70">📬 Got an invitation? Open your personal link from the email.</p>
             </motion.div>
           </motion.div>
           <motion.div style={{ y: giftY }} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3, duration: 1 }} className="flex flex-col items-center gap-8">
             <CssGiftBox charge={0} opened={false} reduced={false} />
-            <Countdown date={christmas} label="Christmas launch in" />
+            <CelebrationDate />
           </motion.div>
         </section>
 
@@ -86,6 +83,7 @@ export function Landing({ christmas }: { christmas: string }) {
             <div className="festive-lights absolute inset-x-0 top-0" aria-hidden="true" />
             <SectionTag className="mt-4 justify-center">Rules of engagement</SectionTag>
             <h2 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Mission <span className="text-plasma">protocol</span></h2>
+            <CelebrationDetails className="mt-6" />
             <ul className="mx-auto mt-6 grid max-w-2xl gap-3 text-left text-silver sm:grid-cols-3 sm:text-center">
               <li className="rounded-2xl bg-white/5 p-4">✦ Keep your assigned identity a secret.</li>
               <li className="rounded-2xl bg-white/5 p-4">✦ Never reveal your recipient to anyone.</li>

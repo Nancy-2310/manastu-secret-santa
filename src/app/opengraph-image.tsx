@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export const alt = "Manastu Space Secret Santa: the universe has a Christmas secret";
+export const alt = "Manastu Space Secret Santa: find out who you're Secret Santa for";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -26,8 +26,8 @@ export default async function OG() {
           <div style={{ position: "absolute", left: 30, top: -10, width: 36, height: 28, border: "8px solid #F2C14E", borderRadius: 20 }} />
           <div style={{ position: "absolute", left: 74, top: -10, width: 36, height: 28, border: "8px solid #F2C14E", borderRadius: 20 }} />
         </div>
-        <div style={{ fontSize: 64, fontWeight: 800, marginTop: 16 }}>The universe has a</div>
-        <div style={{ fontSize: 64, fontWeight: 800, color: "#F2C14E" }}>Christmas secret…</div>
+        <div style={{ fontSize: 64, fontWeight: 800, marginTop: 16 }}>Find out who you&apos;re</div>
+        <div style={{ fontSize: 64, fontWeight: 800, color: "#F2C14E" }}>Secret Santa for!</div>
         <div style={{ fontSize: 28, marginTop: 24, color: "#C9D1E0" }}>Secret Santa Mission · Open your gift among the stars</div>
       </div>
     ),
