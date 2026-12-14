@@ -110,7 +110,7 @@ export async function sendInvitations(
   eventId: string,
   opts: { participantIds?: string[]; confirm?: string; onlyUnsent?: boolean },
   sender: (a: SendArgs) => Promise<{ id: string }> = defaultSender(),
-): Promise<{ mode: EmailMode; results: InviteResult[] }> {
+): Promise<{ mode: EmailMode; results: InviteResult[]; remaining: number }> {
   const s = emailSettings();
   const event = await getEvent(eventId);
   if (event.status !== "locked") throw new DomainError("Finalise (lock) the draw before sending invitations.", 400);
@@ -139,7 +139,15 @@ export async function sendInvitations(
 
   const logoUrl = `${siteUrl()}/brand/email-header.png`;
   const results: InviteResult[] = [];
-  for (const p of targets) {
+  // Stop well before the serverless time limit (300 s) so a big batch never gets cut off
+  // mid-send. Whoever is left stays "not sent"; sending again picks up only those.
+  const deadline = Date.now() + Number(process.env.EMAIL_TIME_BUDGET_MS ?? 240_000);
+  let remaining = 0;
+  for (const [idx, p] of targets.entries()) {
+    if (Date.now() > deadline) {
+      remaining = targets.length - idx;
+      break;
+    }
     const token = await issueToken(eventId, p.id);
     const link = missionLink(token);
     const email = renderInviteEmail({
@@ -194,7 +202,7 @@ export async function sendInvitations(
       results.push({ participantId: p.id, name: p.name, deliveredTo: to, status: "failed", error: msg });
     }
     // Pace sends: Resend has a rate limit and Gmail is wary of rapid bursts.
-    await sleep(s.provider === "smtp" ? 500 : 150);
+    await sleep(s.provider === "smtp" ? 250 : 150);
   }
-  return { mode: s.mode, results };
+  return { mode: s.mode, results, remaining };
 }

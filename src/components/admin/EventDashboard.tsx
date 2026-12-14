@@ -492,6 +492,7 @@ function InvitationsTab({ data, reload, info }: { data: Dashboard; reload: () =>
   const [confirm, setConfirm] = useState<null | { ids?: string[]; onlyUnsent?: boolean; label: string }>(null);
   const [results, setResults] = useState<InviteResult[] | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [sendNotice, setSendNotice] = useState<string | null>(null);
   const [preview, setPreview] = useState(false);
   const [links, setLinks] = useState<Record<string, string>>({});
   const base = `/api/admin/events/${event.id}`;
@@ -500,14 +501,16 @@ function InvitationsTab({ data, reload, info }: { data: Dashboard; reload: () =>
   const send = async (opts: { ids?: string[]; onlyUnsent?: boolean }) => {
     setBusy(true);
     setSendError(null);
+    setSendNotice(null);
     try {
-      const r = await api<{ mode: string; results: InviteResult[] }>(`${base}/invitations`, {
+      const r = await api<{ mode: string; results: InviteResult[]; remaining?: number }>(`${base}/invitations`, {
         method: "POST",
         json: { participantIds: opts.ids, onlyUnsent: opts.onlyUnsent, confirm: info?.mode === "live" ? info.liveConfirmation : undefined },
       });
       setResults(r.results);
       const failed = r.results.filter((x) => x.status === "failed").length;
       toast(failed ? "err" : "ok", `${r.results.length - failed} invitation(s) processed in ${r.mode} mode${failed ? `, ${failed} failed` : ""}.`);
+      if (r.remaining) setSendNotice(`${r.results.length} sent in this batch. ${r.remaining} still to go: click "Send invitations" again to continue. Nobody already sent will get a second email.`);
       setConfirm(null);
       await reload();
     } catch (err) {
@@ -559,6 +562,13 @@ function InvitationsTab({ data, reload, info }: { data: Dashboard; reload: () =>
           <iframe title="Invitation email preview" src={`${base}/email-preview`} sandbox="" className="mt-6 h-[720px] w-full rounded-2xl border border-white/10 bg-white" />
         )}
       </section>
+
+      {sendNotice && (
+        <section role="status" className="flex items-start justify-between gap-4 rounded-3xl border border-gold/50 bg-gold/10 p-5 text-sm text-gold">
+          <div><strong className="font-display">Batch paused.</strong> <span>{sendNotice}</span></div>
+          <button className="text-xs text-silver hover:text-white" onClick={() => setSendNotice(null)}>Dismiss</button>
+        </section>
+      )}
 
       {sendError && (
         <section role="alert" className="flex items-start justify-between gap-4 rounded-3xl border border-xmas/50 bg-xmas/15 p-5 text-sm">
