@@ -147,12 +147,18 @@ export function MissionExperience(props: MissionProps) {
     };
     holdRef.current = { start, raf: requestAnimationFrame(tick) };
   };
+  const [letGo, setLetGo] = useState(false);
+  const letGoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelHold = () => {
     if (!holdRef.current) return;
     cancelAnimationFrame(holdRef.current.raf);
     holdRef.current = null;
     audio().stopCharge();
     setCharge(0);
+    // Released too early: tell them clearly to keep holding.
+    setLetGo(true);
+    if (letGoTimer.current) clearTimeout(letGoTimer.current);
+    letGoTimer.current = setTimeout(() => setLetGo(false), 4000);
   };
 
   useEffect(() => {
@@ -263,8 +269,8 @@ export function MissionExperience(props: MissionProps) {
                   )}
                   {stage === "gift" && (
                     <>
-                      <IgniteButton charge={charge} onStart={startHold} onCancel={cancelHold} />
-                      <button type="button" onClick={() => void ignite()} className="mt-3 text-xs text-silver/70 underline decoration-dotted underline-offset-4 hover:text-plasma">
+                      <IgniteButton charge={charge} letGo={letGo} onStart={() => { setLetGo(false); startHold(); }} onCancel={cancelHold} />
+                      <button type="button" onClick={() => void ignite()} className="mt-4 text-sm text-silver underline decoration-dotted underline-offset-4 hover:text-plasma">
                         Prefer a single tap? Open instantly
                       </button>
                     </>
@@ -337,15 +343,27 @@ function Typewriter({ text, className }: { text: string; className?: string }) {
   );
 }
 
-function IgniteButton({ charge, onStart, onCancel }: { charge: number; onStart: () => void; onCancel: () => void }) {
+function IgniteButton({ charge, letGo, onStart, onCancel }: { charge: number; letGo: boolean; onStart: () => void; onCancel: () => void }) {
   const R = 46;
   const circ = 2 * Math.PI * R;
+  const charging = charge > 0;
   return (
     <div className="flex flex-col items-center">
+      {/* Big, unmissable instruction above the button */}
+      <motion.div
+        aria-hidden="true"
+        className={`mb-4 flex items-center gap-2 rounded-full border-2 px-5 py-2.5 font-display text-base font-extrabold tracking-[0.12em] uppercase shadow-[0_0_30px_rgba(242,193,78,0.45)] sm:text-lg ${
+          letGo ? "border-xmas bg-xmas text-white" : "border-gold bg-gold text-orbit"
+        }`}
+        animate={charging ? { scale: 1 } : { scale: [1, 1.07, 1] }}
+        transition={charging ? { duration: 0.2 } : { duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+      >
+        {letGo ? <>✋ Keep holding!</> : charging ? <>🔥 Keep holding…</> : <>👇 Press &amp; hold</>}
+      </motion.div>
       <button
         type="button"
-        aria-label="Open your gift: press and hold to ignite the thrusters"
-        className="group relative grid h-32 w-32 touch-none select-none place-items-center rounded-full"
+        aria-label="Open your gift: press and hold this button until the ring fills up"
+        className="group relative grid h-36 w-36 touch-none select-none place-items-center rounded-full"
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); onStart(); }}
         onPointerUp={onCancel}
         onPointerCancel={onCancel}
@@ -353,17 +371,22 @@ function IgniteButton({ charge, onStart, onCancel }: { charge: number; onStart: 
         onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") onCancel(); }}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(215,38,61,0.9),rgba(168,18,42,0.9))] shadow-[0_0_40px_rgba(215,38,61,0.6),0_0_80px_rgba(56,182,255,0.25)] transition-transform group-active:scale-95" style={{ transform: `scale(${1 + charge * 0.12})` }} />
+        {!charging && <span className="absolute -inset-3 animate-ping rounded-full border-2 border-gold/60 [animation-duration:1.6s]" aria-hidden="true" />}
+        <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(215,38,61,0.95),rgba(168,18,42,0.95))] shadow-[0_0_40px_rgba(215,38,61,0.7),0_0_80px_rgba(242,193,78,0.3)] transition-transform group-active:scale-95" style={{ transform: `scale(${1 + charge * 0.12})` }} />
         <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r={R} fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="3" />
-          <circle cx="50" cy="50" r={R} fill="none" stroke="#F2C14E" strokeWidth="4" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - charge)} style={{ filter: "drop-shadow(0 0 6px #F2C14E)" }} />
+          <circle cx="50" cy="50" r={R} fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="4" />
+          <circle cx="50" cy="50" r={R} fill="none" stroke="#F2C14E" strokeWidth="5" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - charge)} style={{ filter: "drop-shadow(0 0 6px #F2C14E)" }} />
         </svg>
-        <span className="relative font-display text-[0.7rem] leading-tight font-bold tracking-[0.2em] uppercase">
-          {charge > 0 ? `${Math.round(charge * 100)}%` : <>Open<br />your<br />gift</>}
+        <span className="relative font-display text-sm leading-tight font-extrabold tracking-[0.12em] text-white uppercase">
+          {charging ? <span className="text-2xl">{Math.round(charge * 100)}%</span> : <>Press<br />&amp; hold<br /><span className="text-lg">👆</span></>}
         </span>
       </button>
-      <p className="mt-3 font-display text-xs tracking-[0.3em] text-silver uppercase">
-        {charge > 0 ? "Thrusters charging… keep holding!" : "Press & hold to ignite"}
+      <p className="mt-4 max-w-xs text-center font-display text-sm font-semibold text-snow sm:text-base" aria-live="polite">
+        {letGo
+          ? "You let go too early. Press and keep holding until the gold ring is full."
+          : charging
+            ? "Thrusters charging… don't let go until the ring is full!"
+            : "Keep your finger (or mouse) pressed down until the gold ring fills up."}
       </p>
     </div>
   );
